@@ -658,9 +658,9 @@ function stopRecording() {
 
 // ========== API FUNCTIONS ==========
 
-const startSessionApiUrl = "http://127.0.0.1:5001/start-session";
-const submitResponseApiUrl = "http://127.0.0.1:5001/submit-response";
-const getFeedbackApiUrl = "http://127.0.0.1:5001/get-feedback";
+const startSessionApiUrl = "/start-session";
+const submitResponseApiUrl = "/submit-response";
+const getFeedbackApiUrl = "/get-feedback";
 
 // We'll get Nancy's text from the X-Nancy-Text header
 // NOTE: The backend needs to add this header — see backend update section in README

@@ -177,13 +177,35 @@ FEEDBACK_PROMPT = """Based on our complete conversation session, provide detaile
     Be specific - reference ACTUAL things they said during the conversation."""
 
 
-app = Flask(__name__)
+BASE_DIR = os.path.dirname(os.path.abspath(__file__))
+FRONTEND_DIR = os.path.abspath(os.path.join(BASE_DIR, "..", "frontend"))
+if not os.path.isdir(FRONTEND_DIR):
+    FRONTEND_DIR = os.path.abspath(os.path.join(BASE_DIR, "frontend"))
+if not os.path.isdir(FRONTEND_DIR):
+    raise RuntimeError(f"Unable to locate frontend directory from {BASE_DIR}")
+
+app = Flask(__name__, static_folder=FRONTEND_DIR, static_url_path="")
 CORS(app, expose_headers=[
     'X-Exchange-Number',
     'X-Session-Complete',
     'X-Nancy-Text',   # NEW: full Nancy response text for chat UI
     'X-User-Text',    # NEW: transcribed user text for chat UI
 ])
+
+
+@app.route("/", methods=["GET"])
+def serve_index():
+    return app.send_static_file('index.html')
+
+
+@app.route('/login.html', methods=['GET'])
+def serve_login():
+    return app.send_static_file('login.html')
+
+
+@app.route('/<path:path>', methods=['GET'])
+def serve_static(path):
+    return app.send_static_file(path)
 
 
 def safe_header_value(text):
@@ -371,4 +393,8 @@ def get_feedback():
 
 
 if __name__ == "__main__":
-    app.run(debug=True, port=5001)
+    app.run(
+        host='0.0.0.0',
+        port=int(os.environ.get('PORT', 5000)),
+        debug=os.getenv('FLASK_DEBUG', 'false').lower() == 'true'
+    )
